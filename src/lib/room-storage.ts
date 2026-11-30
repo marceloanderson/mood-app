@@ -125,8 +125,9 @@ export function createInitialRoom(
   roomName: string,
   hostName: string,
   revealMode: RevealMode = "hidden",
+  customHostId?: string,
 ): { room: RoomData; hostUser: UserSession } {
-  const hostId = generateUserId();
+  const hostId = customHostId || generateUserId();
   const now = Date.now();
 
   const hostParticipant: Participant = {
@@ -150,6 +151,7 @@ export function createInitialRoom(
     name: roomName.trim() || "Retro da Equipe",
     revealMode,
     status: revealMode === "immediate" ? "revealed" : "voting",
+    hostId,
     createdAt: now,
     updatedAt: now,
     participants: [hostParticipant, ...mockParticipants],

@@ -1,56 +1,65 @@
-# Como publicar no Vercel
+# 🚀 Como Publicar no Vercel (com Persistência Multi-Dispositivo)
 
-O projeto já está preparado para a Vercel: durante o build, a Vercel define a variável `VERCEL`,
-e o `vite.config.ts` passa a gerar a saída no formato de funções serverless da Vercel
-(`.vercel/output`). Fora da Vercel — inclusive no preview do Lovable — o build continua no formato
-padrão. Nenhuma outra configuração é necessária.
+O projeto está preparado para a Vercel com **TanStack Start**, gerando automaticamente funções serverless (`.vercel/output`).
 
-## Opção 1 — Subir o projeto pelo painel da Vercel (via Git)
+---
 
-1. Crie um repositório Git vazio (GitHub, GitLab ou Bitbucket) e envie o conteúdo deste ZIP:
-   ```sh
-   git init
-   git add .
-   git commit -m "Termômetro de Sentimentos"
-   git branch -M main
-   git remote add origin <URL_DO_SEU_REPOSITÓRIO>
-   git push -u origin main
-   ```
-2. Em [vercel.com/new](https://vercel.com/new), importe esse repositório.
-3. As opções sugeridas já funcionam: **Build Command** = `npm run build`,
-   **Install Command** = `npm install` (se houver `bun.lock`, a Vercel usa Bun).
-4. Clique em **Deploy**. A Vercel detecta a saída gerada em `.vercel/output` automaticamente.
+## 👥 Como Funciona a Dinâmica em Tempo Real entre Múltiplos Notebooks
 
-## Opção 2 — Vercel CLI (sem Git)
+1. **Facilitador (Host)**:
+   - Acessa o link da aplicação no seu notebook e cria a sala (ex: `/room/retro-sprint-42-x7k9`).
+   - O formulário envia os dados para o **Servidor**, que grava a sala e define o ID do criador como `hostId`.
+   - Copia o link e envia no chat da reunião (Google Meet, Zoom, Teams).
 
+2. **Participantes da Equipe**:
+   - Cada participante abre o link no seu próprio computador/celular.
+   - O servidor identifica que o participante não é o Host e solicita apenas o nome para entrar.
+   - Os participantes escolhem seus sentimentos no dock inferior e aguardam o Facilitador.
+
+3. **Segurança e Papéis no Servidor**:
+   - **Somente o Facilitador (Host)** possui os botões de **"Revelar Sentimentos"** e **"Nova Rodada"**.
+   - Os demais participantes visualizam um status claro: *"Aguardando o facilitador revelar..."*.
+   - A regra é validada tanto no frontend quanto no backend (o servidor rejeita chamadas de revelação feitas por participantes que não sejam o Host).
+
+---
+
+## 🗄️ Persistência Global na Vercel (Vercel KV / Upstash Redis)
+
+O servidor do app (`src/lib/room-store.server.ts`) já vem com suporte nativo via HTTP REST a **Vercel KV** e **Upstash Redis** (sem necessidade de instalar dependências pesadas adicionais).
+
+### Ativação em 1 Clique no Painel da Vercel:
+
+1. No painel do seu projeto na Vercel:
+   - Vá na aba **Storage**.
+   - Clique em **Create Database** e selecione **KV** (ou **Upstash Redis** no Marketplace).
+   - Escolha o nome e clique em **Create**.
+   - Na tela seguinte, clique em **Connect to Project** e selecione este projeto.
+2. Pronto! A Vercel automaticamente injeta as variáveis de ambiente necessárias:
+   - `KV_REST_API_URL` e `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`).
+3. O servidor passará a persistir todas as salas, votos e comentários diretamente no KV em tempo real!
+
+*(Nota: Enquanto o Storage não for conectado, o app utiliza um fallback de memória no servidor, permitindo testes locais e em instâncias únicas sem qualquer erro).*
+
+---
+
+## 📦 Como Fazer o Deploy
+
+### Opção 1 — Via Git (Recomendado)
 ```sh
-npm install -g vercel
-cd pasta-do-projeto
-vercel        # deploy de pré-visualização
-vercel --prod # deploy de produção
+git add .
+git commit -m "feat: persistencia server-side e controle de host na Vercel"
+git push origin main
+```
+A Vercel fará o build e o deploy automaticamente.
+
+### Opção 2 — Via Vercel CLI
+```sh
+vercel --prod
 ```
 
-## Testar antes de publicar
-
+### Testar Localmente Antes de Publicar
 ```sh
-npm install
-npm run build      # gera .vercel/output no formato da Vercel
-npm run preview    # abre o app gerado em http://localhost:4173
+yarn dev    # Servidor de desenvolvimento
+yarn test   # Testes automatizados (24 testes)
+yarn build  # Build completo de produção (client + SSR)
 ```
-
-Para conferir o build exatamente como a Vercel faz:
-
-```sh
-VERCEL=1 npm run build
-```
-
-## Observações
-
-- **Sem variáveis de ambiente**: o app não usa chaves nem banco de dados; nada precisa ser
-  configurado em Settings → Environment Variables.
-- **Os registros ficam no navegador de cada pessoa** (armazenamento local). Cada visitante vê os
-  próprios registros e os 5 exemplos iniciais da equipe. Para que o time inteiro compartilhe os
-  mesmos dados, é preciso adicionar um banco de dados.
-- **Rotas**: o app é renderizado no servidor e todas as rotas funcionam direto pela URL da Vercel,
-  sem arquivos de redirecionamento.
-- **Testes**: `npm test` roda a suíte do Vitest.

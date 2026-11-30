@@ -14,7 +14,6 @@ interface RoomHeaderProps {
   status: RoomStatus;
   isHost: boolean;
   onToggleMode?: () => void;
-  onToggleRole?: () => void;
 }
 
 export function RoomHeader({
@@ -23,7 +22,6 @@ export function RoomHeader({
   revealMode,
   isHost,
   onToggleMode,
-  onToggleRole,
 }: RoomHeaderProps) {
   const [copied, setCopied] = useState(false);
 
@@ -62,13 +60,21 @@ export function RoomHeader({
               <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 max-w-[200px] sm:max-w-xs md:max-w-sm truncate">
                 {roomName}
               </h1>
-              {isHost && (
+              {isHost ? (
                 <span
                   title="Você é o Facilitador desta sala"
-                  className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-2 py-0.5 rounded-full"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-2 py-0.5 rounded-full shadow-xs"
                 >
-                  <ShieldCheck className="w-3 h-3" />
-                  Facilitador
+                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  Facilitador (Host)
+                </span>
+              ) : (
+                <span
+                  title="Você está conectado como participante"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-full"
+                >
+                  <User className="w-3 h-3 text-slate-500" />
+                  Participante
                 </span>
               )}
             </div>
@@ -84,23 +90,6 @@ export function RoomHeader({
               </span>
             </div>
           </div>
-
-          {/* Botão de alternar papel para facilitar testes no header mobile */}
-          {onToggleRole && (
-            <button
-              type="button"
-              onClick={onToggleRole}
-              title={
-                isHost
-                  ? "Alternar para visão de Participante"
-                  : "Alternar para visão de Facilitador"
-              }
-              className="md:hidden text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 flex items-center gap-1"
-            >
-              <User className="w-3 h-3" />
-              {isHost ? "Host" : "Membro"}
-            </button>
-          )}
         </div>
 
         {/* Lado Direito: Modos, Ações e Compartilhamento */}
@@ -110,7 +99,7 @@ export function RoomHeader({
             <button
               type="button"
               onClick={onToggleMode}
-              title="Clique para alternar o modo de revelação"
+              title="Clique para alternar o modo de revelação da sala"
               className="group inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border transition-all cursor-pointer bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700"
             >
               {revealMode === "hidden" ? (
@@ -145,23 +134,6 @@ export function RoomHeader({
                 </>
               )}
             </Badge>
-          )}
-
-          {/* Alternar papel (Desktop) */}
-          {onToggleRole && (
-            <button
-              type="button"
-              onClick={onToggleRole}
-              title={
-                isHost
-                  ? "Alternar para visão de Participante"
-                  : "Alternar para visão de Facilitador"
-              }
-              className="hidden md:inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 transition-colors"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>{isHost ? "Ver como Participante" : "Tornar-se Host"}</span>
-            </button>
           )}
 
           {/* Botão em destaque: Copiar Link de Convite */}

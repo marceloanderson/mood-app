@@ -21,6 +21,7 @@ export interface RoomData {
   name: string;
   revealMode: RevealMode;
   status: RoomStatus;
+  hostId: string;
   createdAt: number;
   updatedAt: number;
   participants: Participant[];

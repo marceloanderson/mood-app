@@ -246,3 +246,26 @@ export function saveMoodEntries(entries: readonly MoodEntry[]): void {
     // Ignore storage quota / private mode errors.
   }
 }
+
+export function participantsToMoodEntries(
+  participants: Array<{
+    id: string;
+    name: string;
+    hasVoted: boolean;
+    mood?: MoodId;
+    reason?: string;
+    votedAt?: number;
+  }>,
+  now: number = Date.now(),
+): MoodEntry[] {
+  return participants
+    .filter((p) => p.hasVoted && p.mood)
+    .map((p) => ({
+      id: p.id,
+      mood: p.mood!,
+      author: p.name,
+      anonymous: false,
+      comment: p.reason,
+      createdAt: p.votedAt || now,
+    }));
+}

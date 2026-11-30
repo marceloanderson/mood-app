@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { MoodId } from "@/lib/moods";
 import type { Participant, RevealMode, RoomData, UserSession } from "@/lib/room-types";
 import { generateUserId, getAvatarColor } from "@/lib/room-types";
@@ -11,6 +11,13 @@ import {
   saveUserSession,
   subscribeToRoomUpdates,
 } from "@/lib/room-storage";
+import {
+  getRoomServerFn,
+  joinRoomServerFn,
+  resetRoundServerFn,
+  revealSentimentsServerFn,
+  submitVoteServerFn,
+} from "@/lib/room-actions";
 
 const SIMULATED_CANDIDATES = [
   {
@@ -49,47 +56,96 @@ export function useRoomState(roomId: string) {
   const [room, setRoom] = useState<RoomData | null>(null);
   const [session, setSession] = useState<UserSession | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const isSyncingRef = useRef(false);
 
-  // Inicialização no lado do cliente
+  // 1. Inicialização e busca no Servidor
   useEffect(() => {
     if (!isClientSide()) return;
 
-    let currentRoom = loadRoom(roomId);
-    const currentSession = getUserSession(roomId);
+    let isMounted = true;
+    const localSession = getUserSession(roomId);
+    const localRoom = loadRoom(roomId);
 
-    // Se a sala ainda não existe no storage (ex: link direto compartilhado),
-    // criamos uma sala padrão amigável com mock data para receber o participante
-    if (!currentRoom) {
-      const roomName = roomId
-        .split("-")
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(" ");
-      const created = createInitialRoom(roomId, roomName, "Facilitador");
-      currentRoom = created.room;
-      // Não sobrescreve a sessão caso o usuário esteja apenas visitando
+    if (localRoom) {
+      setRoom(localRoom);
+    }
+    setSession(localSession);
+
+    async function fetchServerRoom() {
+      try {
+        const serverRoom = await getRoomServerFn({ data: { roomId } });
+        if (!isMounted) return;
+
+        if (serverRoom) {
+          setRoom(serverRoom);
+          saveRoom(serverRoom);
+
+          // Atualiza a flag de isHost com base na autoridade do servidor
+          if (localSession) {
+            const isHost = serverRoom.hostId === localSession.userId;
+            if (localSession.isHost !== isHost) {
+              const updatedSession = { ...localSession, isHost };
+              setSession(updatedSession);
+              saveUserSession(updatedSession, roomId);
+            }
+          }
+        } else if (!localRoom) {
+          // Se não há sala nem no servidor nem localmente, inicializa uma sala padrão
+          const roomName = roomId
+            .split("-")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ");
+          const created = createInitialRoom(roomId, roomName, "Facilitador");
+          setRoom(created.room);
+        }
+      } catch (err) {
+        console.warn("Erro ao buscar sala no servidor, mantendo versão local:", err);
+      } finally {
+        if (isMounted) setIsLoaded(true);
+      }
     }
 
-    setRoom(currentRoom);
-    setSession(currentSession);
-    setIsLoaded(true);
+    void fetchServerRoom();
 
-    // Subscrever para atualizações em tempo real entre abas
-    const unsubscribe = subscribeToRoomUpdates(roomId, (updatedRoom) => {
+    // 2. Inscrição em BroadcastChannel local para abas no mesmo computador
+    const unsubscribeBroadcast = subscribeToRoomUpdates(roomId, (updatedRoom) => {
       setRoom(updatedRoom);
     });
 
+    // 3. Polling em tempo real entre diferentes notebooks / dispositivos
+    const pollInterval = setInterval(async () => {
+      if (document.visibilityState !== "visible" || isSyncingRef.current) return;
+      try {
+        const serverRoom = await getRoomServerFn({ data: { roomId } });
+        if (!serverRoom || !isMounted) return;
+
+        setRoom((prev) => {
+          if (!prev || serverRoom.updatedAt > prev.updatedAt) {
+            saveRoom(serverRoom);
+            return serverRoom;
+          }
+          return prev;
+        });
+      } catch {
+        // Silently retry on next tick
+      }
+    }, 1500);
+
     return () => {
-      unsubscribe();
+      isMounted = false;
+      unsubscribeBroadcast();
+      clearInterval(pollInterval);
     };
   }, [roomId]);
 
-  // Entrar na sala com nome
+  // 2. Entrar na sala com nome (salva localmente e no Servidor)
   const joinRoom = useCallback(
-    (name: string): UserSession => {
+    async (name: string): Promise<UserSession> => {
       const trimmedName = name.trim() || "Participante";
       const existingSession = getUserSession(roomId);
       const userId = existingSession?.userId || generateUserId();
-      const isHost = existingSession?.isHost ?? false;
+      const currentHostId = room?.hostId;
+      const isHost = currentHostId ? currentHostId === userId : (existingSession?.isHost ?? false);
 
       const newSession: UserSession = {
         userId,
@@ -100,6 +156,7 @@ export function useRoomState(roomId: string) {
       saveUserSession(newSession, roomId);
       setSession(newSession);
 
+      // Atualização otimista local
       setRoom((prev) => {
         if (!prev) return prev;
         const exists = prev.participants.some((p) => p.id === userId);
@@ -113,7 +170,7 @@ export function useRoomState(roomId: string) {
           const newParticipant: Participant = {
             id: userId,
             name: trimmedName,
-            isHost,
+            isHost: prev.hostId === userId,
             hasVoted: false,
             joinedAt: Date.now(),
             avatarBg: getAvatarColor(trimmedName),
@@ -130,33 +187,58 @@ export function useRoomState(roomId: string) {
         return nextRoom;
       });
 
+      // Persistência no Servidor
+      try {
+        isSyncingRef.current = true;
+        const serverRoom = await joinRoomServerFn({
+          data: { roomId, userId, userName: trimmedName },
+        });
+        if (serverRoom) {
+          setRoom(serverRoom);
+          saveRoom(serverRoom);
+          const finalIsHost = serverRoom.hostId === userId;
+          if (newSession.isHost !== finalIsHost) {
+            newSession.isHost = finalIsHost;
+            setSession(newSession);
+            saveUserSession(newSession, roomId);
+          }
+        }
+      } catch (err) {
+        console.warn("Erro ao sincronizar entrada com o servidor:", err);
+      } finally {
+        isSyncingRef.current = false;
+      }
+
       return newSession;
     },
-    [roomId],
+    [roomId, room?.hostId],
   );
 
-  // Registrar / alterar voto
+  // 3. Registrar / alterar voto (salva localmente e no Servidor)
   const submitVote = useCallback(
-    (mood: MoodId, reason?: string) => {
+    async (mood: MoodId, reason?: string) => {
       if (!session) return;
 
+      const userId = session.userId;
+      const trimmedReason = reason?.trim() || undefined;
+
+      // Otimização visual local imediata
       setRoom((prev) => {
         if (!prev) return prev;
 
         const updatedParticipants = prev.participants.map((p) => {
-          if (p.id === session.userId) {
+          if (p.id === userId) {
             return {
               ...p,
               hasVoted: true,
               mood,
-              reason: reason?.trim() || undefined,
+              reason: trimmedReason,
               votedAt: Date.now(),
             };
           }
           return p;
         });
 
-        // Se o modo for aberto (immediate), revela automaticamente
         const status = prev.revealMode === "immediate" ? "revealed" : prev.status;
 
         const nextRoom: RoomData = {
@@ -169,12 +251,31 @@ export function useRoomState(roomId: string) {
         saveRoom(nextRoom);
         return nextRoom;
       });
+
+      // Persistência no Servidor
+      try {
+        isSyncingRef.current = true;
+        const serverRoom = await submitVoteServerFn({
+          data: { roomId, userId, mood, reason: trimmedReason },
+        });
+        if (serverRoom) {
+          setRoom(serverRoom);
+          saveRoom(serverRoom);
+        }
+      } catch (err) {
+        console.warn("Erro ao sincronizar voto no servidor:", err);
+      } finally {
+        isSyncingRef.current = false;
+      }
     },
-    [session],
+    [session, roomId],
   );
 
-  // Revelar sentimentos (Facilitador)
-  const revealSentiments = useCallback(() => {
+  // 4. Revelar sentimentos (EXCLUSIVO DO HOST - validado no Servidor)
+  const revealSentiments = useCallback(async () => {
+    if (!session) return;
+
+    // Atualização otimista
     setRoom((prev) => {
       if (!prev) return prev;
       const nextRoom: RoomData = {
@@ -185,10 +286,28 @@ export function useRoomState(roomId: string) {
       saveRoom(nextRoom);
       return nextRoom;
     });
-  }, []);
 
-  // Nova Rodada / Resetar (Facilitador)
-  const resetRound = useCallback(() => {
+    try {
+      isSyncingRef.current = true;
+      const serverRoom = await revealSentimentsServerFn({
+        data: { roomId, userId: session.userId },
+      });
+      if (serverRoom) {
+        setRoom(serverRoom);
+        saveRoom(serverRoom);
+      }
+    } catch (err) {
+      console.error("Falha ao revelar sentimentos no servidor:", err);
+      throw err;
+    } finally {
+      isSyncingRef.current = false;
+    }
+  }, [session, roomId]);
+
+  // 5. Nova Rodada / Resetar (EXCLUSIVO DO HOST - validado no Servidor)
+  const resetRound = useCallback(async () => {
+    if (!session) return;
+
     setRoom((prev) => {
       if (!prev) return prev;
       const nextRoom: RoomData = {
@@ -206,9 +325,25 @@ export function useRoomState(roomId: string) {
       saveRoom(nextRoom);
       return nextRoom;
     });
-  }, []);
 
-  // Alternar modo de revelação
+    try {
+      isSyncingRef.current = true;
+      const serverRoom = await resetRoundServerFn({
+        data: { roomId, userId: session.userId },
+      });
+      if (serverRoom) {
+        setRoom(serverRoom);
+        saveRoom(serverRoom);
+      }
+    } catch (err) {
+      console.error("Falha ao resetar rodada no servidor:", err);
+      throw err;
+    } finally {
+      isSyncingRef.current = false;
+    }
+  }, [session, roomId]);
+
+  // 6. Alternar modo de revelação
   const toggleRevealMode = useCallback(() => {
     setRoom((prev) => {
       if (!prev) return prev;
@@ -224,37 +359,11 @@ export function useRoomState(roomId: string) {
     });
   }, []);
 
-  // Alternar papel entre Host e Participante (para testes na mesma tela)
-  const toggleHostRole = useCallback(() => {
-    if (!session) return;
-    const nextIsHost = !session.isHost;
-    const nextSession: UserSession = {
-      ...session,
-      isHost: nextIsHost,
-    };
-    saveUserSession(nextSession, roomId);
-    setSession(nextSession);
-
-    setRoom((prev) => {
-      if (!prev) return prev;
-      const nextRoom: RoomData = {
-        ...prev,
-        participants: prev.participants.map((p) =>
-          p.id === session.userId ? { ...p, isHost: nextIsHost } : p,
-        ),
-        updatedAt: Date.now(),
-      };
-      saveRoom(nextRoom);
-      return nextRoom;
-    });
-  }, [session, roomId]);
-
-  // Simular novo participante e voto para validação imediata
+  // 7. Simular novo participante e voto para validação imediata
   const simulateNewVote = useCallback(() => {
     setRoom((prev) => {
       if (!prev) return prev;
 
-      // Escolhe um candidato que ainda não esteja na sala ou gera um novo
       const availableCandidates = SIMULATED_CANDIDATES.filter(
         (c) => !prev.participants.some((p) => p.name === c.name),
       );
@@ -294,20 +403,21 @@ export function useRoomState(roomId: string) {
     });
   }, []);
 
-  // Encontra o participante atual
+  // Encontra o participante atual e se é realmente o Host
   const currentParticipant = room?.participants.find((p) => p.id === session?.userId) || null;
+  const isHost = Boolean(room && session && room.hostId === session.userId);
 
   return {
     room,
     session,
     isLoaded,
+    isHost,
     currentParticipant,
     joinRoom,
     submitVote,
     revealSentiments,
     resetRound,
     toggleRevealMode,
-    toggleHostRole,
     simulateNewVote,
   };
 }
