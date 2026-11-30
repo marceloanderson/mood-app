@@ -1,0 +1,269 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --color-mood-motivated: var(--mood-motivated);
+  --color-mood-motivated-bg: var(--mood-motivated-bg);
+  --color-mood-motivated-border: var(--mood-motivated-border);
+  --color-mood-motivated-text: var(--mood-motivated-text);
+  --color-mood-happy: var(--mood-happy);
+  --color-mood-happy-bg: var(--mood-happy-bg);
+  --color-mood-happy-border: var(--mood-happy-border);
+  --color-mood-happy-text: var(--mood-happy-text);
+  --color-mood-neutral: var(--mood-neutral);
+  --color-mood-neutral-bg: var(--mood-neutral-bg);
+  --color-mood-neutral-border: var(--mood-neutral-border);
+  --color-mood-neutral-text: var(--mood-neutral-text);
+  --color-mood-tired: var(--mood-tired);
+  --color-mood-tired-bg: var(--mood-tired-bg);
+  --color-mood-tired-border: var(--mood-tired-border);
+  --color-mood-tired-text: var(--mood-tired-text);
+  --color-mood-stressed: var(--mood-stressed);
+  --color-mood-stressed-bg: var(--mood-stressed-bg);
+  --color-mood-stressed-border: var(--mood-stressed-border);
+  --color-mood-stressed-text: var(--mood-stressed-text);
+  --color-mood-sad: var(--mood-sad);
+  --color-mood-sad-bg: var(--mood-sad-bg);
+  --color-mood-sad-border: var(--mood-sad-border);
+  --color-mood-sad-text: var(--mood-sad-text);
+}
+
+:root {
+  --radius: 0.875rem;
+  --background: oklch(0.984 0.003 247.858);
+  --foreground: oklch(0.175 0.032 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.175 0.032 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.175 0.032 262);
+  --primary: oklch(0.235 0.038 262);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.956 0.009 252);
+  --secondary-foreground: oklch(0.235 0.038 262);
+  --muted: oklch(0.956 0.009 252);
+  --muted-foreground: oklch(0.515 0.032 257);
+  --accent: oklch(0.945 0.012 252);
+  --accent-foreground: oklch(0.235 0.038 262);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.92 0.011 255);
+  --input: oklch(0.89 0.014 255);
+  --ring: oklch(0.56 0.16 255);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+
+  /* Mood semantic themes */
+  --mood-motivated: oklch(0.58 0.19 255);
+  --mood-motivated-bg: oklch(0.96 0.025 252);
+  --mood-motivated-border: oklch(0.68 0.16 254);
+  --mood-motivated-text: oklch(0.41 0.15 256);
+
+  --mood-happy: oklch(0.6 0.17 152);
+  --mood-happy-bg: oklch(0.965 0.03 152);
+  --mood-happy-border: oklch(0.7 0.15 152);
+  --mood-happy-text: oklch(0.4 0.13 152);
+
+  --mood-neutral: oklch(0.54 0.02 258);
+  --mood-neutral-bg: oklch(0.955 0.008 255);
+  --mood-neutral-border: oklch(0.7 0.02 258);
+  --mood-neutral-text: oklch(0.38 0.025 258);
+
+  --mood-tired: oklch(0.66 0.18 52);
+  --mood-tired-bg: oklch(0.97 0.032 62);
+  --mood-tired-border: oklch(0.74 0.16 55);
+  --mood-tired-text: oklch(0.45 0.14 48);
+
+  --mood-stressed: oklch(0.59 0.21 25);
+  --mood-stressed-bg: oklch(0.965 0.028 22);
+  --mood-stressed-border: oklch(0.69 0.18 25);
+  --mood-stressed-text: oklch(0.43 0.17 25);
+
+  --mood-sad: oklch(0.56 0.18 296);
+  --mood-sad-bg: oklch(0.962 0.028 296);
+  --mood-sad-border: oklch(0.68 0.15 296);
+  --mood-sad-text: oklch(0.41 0.15 296);
+
+  --shadow-card:
+    0 10px 32px -12px oklch(0.2 0.03 262 / 0.08), 0 2px 6px -2px oklch(0.2 0.03 262 / 0.04);
+  --shadow-subtle: 0 2px 10px -3px oklch(0.2 0.03 262 / 0.06);
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+
+  --mood-motivated: oklch(0.68 0.17 255);
+  --mood-motivated-bg: oklch(0.26 0.06 256);
+  --mood-motivated-border: oklch(0.6 0.16 255);
+  --mood-motivated-text: oklch(0.86 0.08 252);
+
+  --mood-happy: oklch(0.69 0.16 152);
+  --mood-happy-bg: oklch(0.25 0.055 152);
+  --mood-happy-border: oklch(0.58 0.14 152);
+  --mood-happy-text: oklch(0.87 0.08 152);
+
+  --mood-neutral: oklch(0.66 0.02 258);
+  --mood-neutral-bg: oklch(0.26 0.02 258);
+  --mood-neutral-border: oklch(0.55 0.02 258);
+  --mood-neutral-text: oklch(0.86 0.02 258);
+
+  --mood-tired: oklch(0.73 0.16 55);
+  --mood-tired-bg: oklch(0.27 0.06 52);
+  --mood-tired-border: oklch(0.64 0.15 55);
+  --mood-tired-text: oklch(0.88 0.08 60);
+
+  --mood-stressed: oklch(0.68 0.19 25);
+  --mood-stressed-bg: oklch(0.26 0.065 25);
+  --mood-stressed-border: oklch(0.6 0.17 25);
+  --mood-stressed-text: oklch(0.88 0.08 25);
+
+  --mood-sad: oklch(0.68 0.17 296);
+  --mood-sad-bg: oklch(0.26 0.06 296);
+  --mood-sad-border: oklch(0.59 0.15 296);
+  --mood-sad-text: oklch(0.87 0.08 296);
+
+  --shadow-card: 0 12px 32px -12px oklch(0 0 0 / 0.45);
+  --shadow-subtle: 0 2px 10px -3px oklch(0 0 0 / 0.35);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+@utility surface-card {
+  border-radius: 1.5rem;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+@utility surface-pill {
+  box-shadow: var(--shadow-subtle);
+}

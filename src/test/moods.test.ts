@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  ANONYMOUS_LABEL,
+  DEFAULT_USER_LABEL,
+  SSR_REFERENCE_TIME,
+  computeMoodStats,
+  createInitialMoodEntries,
+  createMoodEntry,
+  formatRelativeTime,
+} from "@/lib/moods";
+
+describe("Termômetro de Sentimentos — mood calculations", () => {
+  it("seeds 5 realistic team entries with expected mood distribution", () => {
+    const initial = createInitialMoodEntries(SSR_REFERENCE_TIME);
+    expect(initial).toHaveLength(5);
+
+    const stats = computeMoodStats(initial);
+    const byId = Object.fromEntries(stats.map((s) => [s.option.id, s]));
+
+    expect(byId["motivated"]?.percentage).toBe(40);
+    expect(byId["happy"]?.percentage).toBe(20);
+    expect(byId["tired"]?.percentage).toBe(20);
+    expect(byId["stressed"]?.percentage).toBe(20);
+    expect(byId["neutral"]?.percentage).toBe(0);
+    expect(byId["sad"]?.percentage).toBe(0);
+  });
+
+  it("creates an anonymous entry labeled Membro Anônimo and trims whitespace", () => {
+    const entry = createMoodEntry({
+      mood: "stressed",
+      comment: "  Sprint bem intensa  ",
+      anonymous: true,
+      now: SSR_REFERENCE_TIME,
+    });
+
+    expect(entry.author).toBe(ANONYMOUS_LABEL);
+    expect(entry.anonymous).toBe(true);
+    expect(entry.comment).toBe("Sprint bem intensa");
+  });
+
+  it("omits comment when input is blank and labels identified entries", () => {
+    const entry = createMoodEntry({
+      mood: "happy",
+      comment: "   ",
+      anonymous: false,
+      now: SSR_REFERENCE_TIME,
+    });
+
+    expect(entry.author).toBe(DEFAULT_USER_LABEL);
+    expect(entry.comment).toBeUndefined();
+  });
+
+  it("formats Portuguese relative dates accurately", () => {
+    const base = SSR_REFERENCE_TIME;
+    expect(formatRelativeTime(base - 20_000, base)).toBe("agora mesmo");
+    expect(formatRelativeTime(base - 2 * 60 * 60_000, base)).toBe("há 2 horas");
+    expect(formatRelativeTime(base - 25 * 60 * 60_000, base)).toBe("há 1 dia");
+  });
+});
