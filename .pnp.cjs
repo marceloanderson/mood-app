@@ -68,6 +68,7 @@ const RAW_RUNTIME_STATE =
           ["@types/node", "npm:22.20.7"],\
           ["@types/react", "npm:19.3.3"],\
           ["@types/react-dom", "virtual:aae398941c421cea9e437ad335f499daa6d7fc1cd521521cf5fee9b891d1165fe45374d6946e08c8bc51eb99148d143789903b2a14573fbec77cf5070bb04e60#npm:19.3.0"],\
+          ["@vercel/speed-insights", "virtual:aae398941c421cea9e437ad335f499daa6d7fc1cd521521cf5fee9b891d1165fe45374d6946e08c8bc51eb99148d143789903b2a14573fbec77cf5070bb04e60#npm:2.1.1"],\
           ["@vitejs/plugin-react", "virtual:aae398941c421cea9e437ad335f499daa6d7fc1cd521521cf5fee9b891d1165fe45374d6946e08c8bc51eb99148d143789903b2a14573fbec77cf5070bb04e60#npm:5.2.0"],\
           ["class-variance-authority", "npm:0.7.1"],\
           ["clsx", "npm:2.1.1"],\
@@ -4436,6 +4437,52 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@vercel/speed-insights", [\
+      ["npm:2.1.1", {\
+        "packageLocation": "../../../AppData/Local/Yarn/Berry/cache/@vercel-speed-insights-npm-2.1.1-92d743395b-10c0.zip/node_modules/@vercel/speed-insights/",\
+        "packageDependencies": [\
+          ["@vercel/speed-insights", "npm:2.1.1"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:aae398941c421cea9e437ad335f499daa6d7fc1cd521521cf5fee9b891d1165fe45374d6946e08c8bc51eb99148d143789903b2a14573fbec77cf5070bb04e60#npm:2.1.1", {\
+        "packageLocation": "./.yarn/__virtual__/@vercel-speed-insights-virtual-d6599d79a3/4/AppData/Local/Yarn/Berry/cache/@vercel-speed-insights-npm-2.1.1-92d743395b-10c0.zip/node_modules/@vercel/speed-insights/",\
+        "packageDependencies": [\
+          ["@sveltejs/kit", null],\
+          ["@types/next", null],\
+          ["@types/nuxt", null],\
+          ["@types/react", "npm:19.3.3"],\
+          ["@types/svelte", null],\
+          ["@types/sveltejs__kit", null],\
+          ["@types/vue", null],\
+          ["@types/vue-router", null],\
+          ["@vercel/speed-insights", "virtual:aae398941c421cea9e437ad335f499daa6d7fc1cd521521cf5fee9b891d1165fe45374d6946e08c8bc51eb99148d143789903b2a14573fbec77cf5070bb04e60#npm:2.1.1"],\
+          ["next", null],\
+          ["nuxt", null],\
+          ["react", "npm:19.3.1"],\
+          ["svelte", null],\
+          ["vue", null],\
+          ["vue-router", null]\
+        ],\
+        "packagePeers": [\
+          "@sveltejs/kit",\
+          "@types/next",\
+          "@types/nuxt",\
+          "@types/react",\
+          "@types/svelte",\
+          "@types/sveltejs__kit",\
+          "@types/vue-router",\
+          "@types/vue",\
+          "next",\
+          "nuxt",\
+          "react",\
+          "svelte",\
+          "vue-router",\
+          "vue"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@vitejs/plugin-react", [\
       ["npm:5.2.0", {\
         "packageLocation": "../../../AppData/Local/Yarn/Berry/cache/@vitejs-plugin-react-npm-5.2.0-0a972154e4-10c0.zip/node_modules/@vitejs/plugin-react/",\
@@ -8074,6 +8121,7 @@ const RAW_RUNTIME_STATE =
           ["@types/node", "npm:22.20.7"],\
           ["@types/react", "npm:19.3.3"],\
           ["@types/react-dom", "virtual:aae398941c421cea9e437ad335f499daa6d7fc1cd521521cf5fee9b891d1165fe45374d6946e08c8bc51eb99148d143789903b2a14573fbec77cf5070bb04e60#npm:19.3.0"],\
+          ["@vercel/speed-insights", "virtual:aae398941c421cea9e437ad335f499daa6d7fc1cd521521cf5fee9b891d1165fe45374d6946e08c8bc51eb99148d143789903b2a14573fbec77cf5070bb04e60#npm:2.1.1"],\
           ["@vitejs/plugin-react", "virtual:aae398941c421cea9e437ad335f499daa6d7fc1cd521521cf5fee9b891d1165fe45374d6946e08c8bc51eb99148d143789903b2a14573fbec77cf5070bb04e60#npm:5.2.0"],\
           ["class-variance-authority", "npm:0.7.1"],\
           ["clsx", "npm:2.1.1"],\
