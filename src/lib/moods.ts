@@ -100,62 +100,8 @@ const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
-interface SeedItem {
-  id: string;
-  mood: MoodId;
-  author: string;
-  anonymous: boolean;
-  comment?: string;
-  offsetMs: number;
-}
-
-const INITIAL_SEEDS: readonly SeedItem[] = [
-  {
-    id: "seed-1",
-    mood: "motivated",
-    author: "Ana S.",
-    anonymous: false,
-    comment: "Entregamos o MVP na data!",
-    offsetMs: 2 * HOUR_MS,
-  },
-  {
-    id: "seed-2",
-    mood: "tired",
-    author: "Carlos M.",
-    anonymous: false,
-    comment: "Muitas reuniões de alinhamento.",
-    offsetMs: 5 * HOUR_MS,
-  },
-  {
-    id: "seed-3",
-    mood: "stressed",
-    author: ANONYMOUS_LABEL,
-    anonymous: true,
-    comment: "Tivemos instabilidade no deploy.",
-    offsetMs: 8 * HOUR_MS,
-  },
-  {
-    id: "seed-4",
-    mood: "happy",
-    author: "Bruno K.",
-    anonymous: false,
-    offsetMs: DAY_MS + 2 * HOUR_MS,
-  },
-  {
-    id: "seed-5",
-    mood: "motivated",
-    author: "Diana L.",
-    anonymous: false,
-    offsetMs: DAY_MS + 4 * HOUR_MS,
-  },
-];
-
-export function createInitialMoodEntries(referenceNow: number): MoodEntry[] {
-  return INITIAL_SEEDS.map(({ offsetMs, comment, ...rest }) => ({
-    ...rest,
-    ...(comment ? { comment } : {}),
-    createdAt: referenceNow - offsetMs,
-  }));
+export function createInitialMoodEntries(_referenceNow?: number): MoodEntry[] {
+  return [];
 }
 
 export function createMoodEntry(input: {

@@ -79,9 +79,7 @@ function LobbyPage() {
 
   // Estados da Visão da Equipe (Dashboard & Mural)
   const [now, setNow] = useState<number>(SSR_REFERENCE_TIME);
-  const [entries, setEntries] = useState<MoodEntry[]>(() =>
-    createInitialMoodEntries(SSR_REFERENCE_TIME),
-  );
+  const [entries, setEntries] = useState<MoodEntry[]>([]);
   const [showRegisterForm, setShowRegisterForm] = useState(false);
 
   useEffect(() => {
@@ -91,7 +89,7 @@ function LobbyPage() {
     if (stored !== null) {
       setEntries(stored);
     } else {
-      setEntries(createInitialMoodEntries(currentNow));
+      setEntries([]);
     }
   }, []);
 

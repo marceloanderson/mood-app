@@ -101,12 +101,6 @@ export async function createServerRoom(
     avatarBg: getAvatarColor(hostName),
   };
 
-  const initialMocks: Participant[] = DEFAULT_MOCK_PARTICIPANTS.map((p) => ({
-    ...p,
-    joinedAt: now - 1000 * 60,
-    votedAt: now - 1000 * 30,
-  }));
-
   const room: RoomData = {
     id: roomId,
     name: roomName.trim() || "Retro da Equipe",
@@ -115,7 +109,7 @@ export async function createServerRoom(
     hostId,
     createdAt: now,
     updatedAt: now,
-    participants: [hostParticipant, ...initialMocks],
+    participants: [hostParticipant],
   };
 
   await saveServerRoom(room);

@@ -82,40 +82,54 @@ export function MoodDashboard({
         </div>
 
         {/* Barras de progresso com porcentagens e contagens */}
-        <div className="space-y-4">
-          {stats.map(({ option, count, percentage }) => (
-            <div key={option.id} className="space-y-1.5">
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <div className="flex items-center gap-2.5 font-semibold text-slate-800 dark:text-slate-200">
-                  <span aria-hidden="true" className="text-xl leading-none">
-                    {option.emoji}
+        {total === 0 ? (
+          <div className="rounded-2xl p-8 text-center border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
+            <span className="text-3xl mb-2 block">🌡️</span>
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              Nenhum registro de sentimento cadastrado ainda
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Assim que os membros da equipe registrarem seus sentimentos, os gráficos e métricas
+              aparecerão aqui.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {stats.map(({ option, count, percentage }) => (
+              <div key={option.id} className="space-y-1.5">
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <div className="flex items-center gap-2.5 font-semibold text-slate-800 dark:text-slate-200">
+                    <span aria-hidden="true" className="text-xl leading-none">
+                      {option.emoji}
+                    </span>
+                    <span>{option.label}</span>
+                  </div>
+                  <span className="tabular-nums text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {percentage}%
+                    <span className="ml-1.5 font-normal text-slate-400">({count})</span>
                   </span>
-                  <span>{option.label}</span>
                 </div>
-                <span className="tabular-nums text-sm font-bold text-slate-900 dark:text-slate-100">
-                  {percentage}%<span className="ml-1.5 font-normal text-slate-400">({count})</span>
-                </span>
-              </div>
 
-              <div
-                role="progressbar"
-                aria-label={`${option.label}: ${percentage}%`}
-                aria-valuenow={percentage}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                className="h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60"
-              >
                 <div
-                  className={cn(
-                    "h-full rounded-full transition-[width] duration-700 ease-out",
-                    option.barClass,
-                  )}
-                  style={{ width: barsReady ? `${percentage}%` : "0%" }}
-                />
+                  role="progressbar"
+                  aria-label={`${option.label}: ${percentage}%`}
+                  aria-valuenow={percentage}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60"
+                >
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-[width] duration-700 ease-out",
+                      option.barClass,
+                    )}
+                    style={{ width: barsReady ? `${percentage}%` : "0%" }}
+                  />
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 2. SEÇÃO: Mural de Comentários */}

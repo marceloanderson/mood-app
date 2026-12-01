@@ -139,13 +139,6 @@ export function createInitialRoom(
     avatarBg: getAvatarColor(hostName),
   };
 
-  // Carrega mocks iniciais para teste imediato
-  const mockParticipants: Participant[] = DEFAULT_MOCK_PARTICIPANTS.map((p) => ({
-    ...p,
-    joinedAt: now - 1000 * 60,
-    votedAt: now - 1000 * 30,
-  }));
-
   const room: RoomData = {
     id: roomId,
     name: roomName.trim() || "Retro da Equipe",
@@ -154,7 +147,7 @@ export function createInitialRoom(
     hostId,
     createdAt: now,
     updatedAt: now,
-    participants: [hostParticipant, ...mockParticipants],
+    participants: [hostParticipant],
   };
 
   const hostUser: UserSession = {

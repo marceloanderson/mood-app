@@ -18,7 +18,7 @@ O projeto está preparado para a Vercel com **TanStack Start**, gerando automati
 
 3. **Segurança e Papéis no Servidor**:
    - **Somente o Facilitador (Host)** possui os botões de **"Revelar Sentimentos"** e **"Nova Rodada"**.
-   - Os demais participantes visualizam um status claro: *"Aguardando o facilitador revelar..."*.
+   - Os demais participantes visualizam um status claro: _"Aguardando o facilitador revelar..."_.
    - A regra é validada tanto no frontend quanto no backend (o servidor rejeita chamadas de revelação feitas por participantes que não sejam o Host).
 
 ---
@@ -38,26 +38,30 @@ O servidor do app (`src/lib/room-store.server.ts`) já vem com suporte nativo vi
    - `KV_REST_API_URL` e `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`).
 3. O servidor passará a persistir todas as salas, votos e comentários diretamente no KV em tempo real!
 
-*(Nota: Enquanto o Storage não for conectado, o app utiliza um fallback de memória no servidor, permitindo testes locais e em instâncias únicas sem qualquer erro).*
+_(Nota: Enquanto o Storage não for conectado, o app utiliza um fallback de memória no servidor, permitindo testes locais e em instâncias únicas sem qualquer erro)._
 
 ---
 
 ## 📦 Como Fazer o Deploy
 
 ### Opção 1 — Via Git (Recomendado)
+
 ```sh
 git add .
 git commit -m "feat: persistencia server-side e controle de host na Vercel"
 git push origin main
 ```
+
 A Vercel fará o build e o deploy automaticamente.
 
 ### Opção 2 — Via Vercel CLI
+
 ```sh
 vercel --prod
 ```
 
 ### Testar Localmente Antes de Publicar
+
 ```sh
 yarn dev    # Servidor de desenvolvimento
 yarn test   # Testes automatizados (24 testes)

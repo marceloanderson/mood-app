@@ -82,41 +82,4 @@ export function generateUserId(): string {
   return "usr_" + Math.random().toString(36).substring(2, 10);
 }
 
-export const DEFAULT_MOCK_PARTICIPANTS: Participant[] = [
-  {
-    id: "mock_ana",
-    name: "Ana S.",
-    isHost: false,
-    hasVoted: true,
-    mood: "motivated",
-    reason: "Entregamos a feature principal antes do prazo com ótima cobertura de testes!",
-    votedAt: Date.now() - 1000 * 60 * 3,
-    joinedAt: Date.now() - 1000 * 60 * 10,
-    isSimulated: true,
-    avatarBg: "bg-blue-500 text-white",
-  },
-  {
-    id: "mock_carlos",
-    name: "Carlos M.",
-    isHost: false,
-    hasVoted: true,
-    mood: "tired",
-    reason: "Semana bem puxada com muitas reuniões e alinhamentos de arquitetura.",
-    votedAt: Date.now() - 1000 * 60 * 2,
-    joinedAt: Date.now() - 1000 * 60 * 9,
-    isSimulated: true,
-    avatarBg: "bg-amber-500 text-white",
-  },
-  {
-    id: "mock_diana",
-    name: "Diana L.",
-    isHost: false,
-    hasVoted: true,
-    mood: "happy",
-    reason: "Sensação ótima de ver o time trabalhando junto e desbloqueando pendências.",
-    votedAt: Date.now() - 1000 * 60 * 1,
-    joinedAt: Date.now() - 1000 * 60 * 8,
-    isSimulated: true,
-    avatarBg: "bg-emerald-500 text-white",
-  },
-];
+export const DEFAULT_MOCK_PARTICIPANTS: Participant[] = [];

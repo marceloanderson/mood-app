@@ -12,11 +12,49 @@ import {
 } from "@/lib/moods";
 
 describe("Termômetro de Sentimentos — mood calculations", () => {
-  it("seeds 5 realistic team entries with expected mood distribution", () => {
+  it("starts with empty entries by default so mock data does not appear without user registration", () => {
     const initial = createInitialMoodEntries(SSR_REFERENCE_TIME);
-    expect(initial).toHaveLength(5);
+    expect(initial).toHaveLength(0);
 
     const stats = computeMoodStats(initial);
+    expect(stats.every((s) => s.count === 0 && s.percentage === 0)).toBe(true);
+  });
+
+  it("calculates mood distribution accurately when entries are registered", () => {
+    const registered = [
+      createMoodEntry({
+        mood: "motivated",
+        comment: "Ótima semana",
+        anonymous: false,
+        now: SSR_REFERENCE_TIME,
+      }),
+      createMoodEntry({
+        mood: "motivated",
+        comment: "Deploy redondo",
+        anonymous: false,
+        now: SSR_REFERENCE_TIME,
+      }),
+      createMoodEntry({
+        mood: "happy",
+        comment: "Time alinhado",
+        anonymous: false,
+        now: SSR_REFERENCE_TIME,
+      }),
+      createMoodEntry({
+        mood: "tired",
+        comment: "Cansaço",
+        anonymous: true,
+        now: SSR_REFERENCE_TIME,
+      }),
+      createMoodEntry({
+        mood: "stressed",
+        comment: "Bug em prod",
+        anonymous: true,
+        now: SSR_REFERENCE_TIME,
+      }),
+    ];
+
+    const stats = computeMoodStats(registered);
     const byId = Object.fromEntries(stats.map((s) => [s.option.id, s]));
 
     expect(byId["motivated"]?.percentage).toBe(40);

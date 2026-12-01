@@ -41,11 +41,10 @@ Uma aplicação web colaborativa em tempo real inspirada no Planning Poker Onlin
 
 ---
 
-## 🧪 Simulação e Teste Imediato (Offline & Multi-Aba)
+## 🧪 Dinâmica em Tempo Real e Persistência na Vercel
 
-- **Participantes Simulados**: Cada nova sala já é iniciada com 3 participantes simulados ("Ana S.", "Carlos M.", "Diana L.") com votos registrados para testes imediatos.
-- **Botão "Simular novo voto"**: Botão flutuante para adicionar novos participantes e votos instantaneamente.
-- **Sincronização em Tempo Real (Cross-Tab)**: Utiliza a API nativa `BroadcastChannel` e eventos de `storage` do navegador. Se você abrir duas abas com o mesmo link da sala, os votos e o comando de revelar sincronizam em tempo real!
+- **Estado Limpo Sem Mocks**: Salas e murais iniciam 100% limpos. Os dados são registrados e exibidos exclusivamente conforme os usuários reais entram e votam.
+- **Sincronização em Tempo Real**: Suporte a Vercel KV / Upstash Redis no servidor e BroadcastChannel no navegador. Votos e revelações sincronizam entre múltiplos computadores em tempo real!
 
 ---
 

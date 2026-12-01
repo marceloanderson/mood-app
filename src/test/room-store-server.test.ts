@@ -24,6 +24,7 @@ describe("Server Room Store & Authority", () => {
     expect(room.id).toBe(roomId);
     expect(room.hostId).toBe(hostId);
     expect(room.status).toBe("voting");
+    expect(room.participants).toHaveLength(1); // Somente o host real, sem mocks
 
     const fetched = await getServerRoom(roomId);
     expect(fetched).not.toBeNull();

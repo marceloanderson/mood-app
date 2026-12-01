@@ -40,7 +40,7 @@ describe("Room Storage & Helpers", () => {
     expect(color1).toContain("bg-");
   });
 
-  it("creates an initial room with host and 3 simulated participants", () => {
+  it("creates an initial room with only the host and no mock participants", () => {
     const { room, hostUser } = createInitialRoom(
       "test-room-123",
       "Planejamento Q4",
@@ -52,17 +52,12 @@ describe("Room Storage & Helpers", () => {
     expect(room.name).toBe("Planejamento Q4");
     expect(room.revealMode).toBe("hidden");
     expect(room.status).toBe("voting");
-    expect(room.participants).toHaveLength(4); // 1 host + 3 mocks
+    expect(room.participants).toHaveLength(1); // Somente o host real, sem mocks
 
     const hostParticipant = room.participants[0];
     expect(hostParticipant?.name).toBe("Mariana Facilitadora");
     expect(hostParticipant?.isHost).toBe(true);
     expect(hostParticipant?.hasVoted).toBe(false);
-
-    // Mocks devem estar com votos registrados para teste imediato
-    const mock1 = room.participants[1];
-    expect(mock1?.hasVoted).toBe(true);
-    expect(mock1?.mood).toBeDefined();
 
     expect(hostUser.userName).toBe("Mariana Facilitadora");
     expect(hostUser.isHost).toBe(true);
